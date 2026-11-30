@@ -75,7 +75,11 @@ function usedPropsFromAttrs(attrs) {
     for (const raw of attrKeysOf(attrs)) {
         const name = raw.startsWith(':') ? raw.slice(1) : raw;
         if (name.startsWith('@') || name === 'class' || name === 'style') continue;
-        // v-model 双向绑定等价于 modelValue prop
+        // v-model 双向绑定等价于 modelValue prop；v-model:xxx 等价于 xxx prop
+        if (name.startsWith('v-model:')) {
+            used.add(kebabToCamel(name.slice('v-model:'.length)));
+            continue;
+        }
         used.add(name === 'v-model' ? 'modelValue' : kebabToCamel(name));
     }
     return used;

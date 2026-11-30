@@ -17,6 +17,14 @@
             </ux-swipe-action>
         </demo-block>
 
+        <demo-block :title="t('swipeAction.keepOpenTitle')" :desc="t('swipeAction.keepOpenDesc')" :code="codes.keepOpen" since="2.0.16">
+            <ux-swipe-action :options="options1" :index="5" :auto-close="false" @click="onBtnClick">
+                <view class="swipe-content">
+                    <text class="swipe-content-text">{{ t('swipeAction.item5') }}</text>
+                </view>
+            </ux-swipe-action>
+        </demo-block>
+
         <demo-block :title="t('swipeAction.disabledTitle')" :desc="t('swipeAction.disabledDesc')" :code="codes.disabled">
             <ux-swipe-action :options="options1" :index="3" :disabled="true">
                 <view class="swipe-content">
@@ -26,7 +34,7 @@
         </demo-block>
 
         <demo-block :title="t('swipeAction.controlTitle')" :desc="t('swipeAction.controlDesc')" :code="codes.control">
-            <ux-swipe-action ref="swipeRef" :options="options1" :index="4" :show="showSwipe" @click="onBtnClick" @open="onOpen" @close="onClose">
+            <ux-swipe-action ref="swipeRef" :options="options1" :index="4" v-model:show="showSwipe" @click="onBtnClick" @open="onOpen" @close="onClose">
                 <view class="swipe-content">
                     <text class="swipe-content-text">{{ t('swipeAction.item4') }}</text>
                 </view>

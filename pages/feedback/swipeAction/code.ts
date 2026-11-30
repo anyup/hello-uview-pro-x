@@ -73,6 +73,39 @@ function onBtnClick(index: number | string, btnIndex: number): void {
 </style>
 `;
 
+/** 保持展开 */
+const keepOpen = `
+<template>
+    <ux-swipe-action :options="options" :auto-close="false" @click="onBtnClick">
+        <view class="content">
+            <text>点击按钮后保持展开</text>
+        </view>
+    </ux-swipe-action>
+</template>
+
+<script setup lang="ts">
+import type { SwipeActionOption } from '@/uni_modules/uview-pro-x';
+
+const options: SwipeActionOption[] = [
+    {
+        text: '删除',
+        style: { backgroundColor: '#fa3534' }
+    }
+];
+
+function onBtnClick(index: number | string, btnIndex: number): void {
+    uni.showToast({ title: '点击了第' + btnIndex + '个按钮', icon: 'none' });
+}
+</script>
+
+<style scoped>
+.content {
+    padding: 15px;
+    background-color: #ffffff;
+}
+</style>
+`;
+
 /** 禁用 */
 const disabled = `
 <template>
@@ -105,7 +138,7 @@ const options: SwipeActionOption[] = [
 /** 受控展开 */
 const control = `
 <template>
-    <ux-swipe-action ref="swipeRef" :options="options" :show="show" @open="onOpen" @close="onClose">
+    <ux-swipe-action ref="swipeRef" :options="options" v-model:show="show" @open="onOpen" @close="onClose">
         <view class="content">
             <text>点击按钮展开/收起</text>
         </view>
@@ -150,6 +183,7 @@ function onClose(index: number | string): void {
 export const codes = {
     basic,
     multi,
+    keepOpen,
     disabled,
     control
 };
