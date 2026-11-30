@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.16（2026-11-30）
+
+### ♻️ Code Refactoring | 代码重构
+
+- 移除 library 相关组件的旧版本登记项
+
+### ✨ Features | 新功能
+
+- **ux-swipe-action:** 新增 autoClose 属性控制点击按钮后是否自动收起，默认开启
+- **swipeAction:** 新增保持展开示例并优化受控展开用法
+
 ## 2.0.15（2026-11-28）
 
 ### ✨ Features | 新功能
