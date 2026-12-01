@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.18（2026-12-01）
+
+### 🐛 Bug Fixes | Bug 修复
+
+- **ux-swipe-action:** 修复H5端按钮层边界抗锯齿缝隙漏色问题，优化按钮展开和收缩过渡动画的触发时机
+
 ## 2.0.17（2026-11-30）
 
 ### 🐛 Bug Fixes | Bug 修复
