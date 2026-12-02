@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.21（2026-12-02）
+
+### 🐛 Bug Fixes | Bug 修复
+
+- **ux-signature:** 修复支付宝小程序 Signature 签名卡顿与绘制异常问题，签名板 Canvas 全面兼容支付宝小程序
+
 ## 2.0.20（2026-12-02）
 
 ### ✨ Features | 新功能
