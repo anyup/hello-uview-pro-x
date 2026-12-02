@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.20（2026-12-02）
+
+### ✨ Features | 新功能
+
+- **scripts:** 新增 JSDoc 检查、easycom.json 生成及校验脚本
+- **easycom:** 完善多个基础组件的 easycom 属性文档提示支持
+
 ## 2.0.19（2026-12-01）
 
 ### 🐛 Bug Fixes | Bug 修复
