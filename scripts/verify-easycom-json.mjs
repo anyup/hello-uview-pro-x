@@ -60,7 +60,7 @@ function expected(dir, typesExt) {
     const src = readText(path.join(dir, uvueFile));
     const typesPath = path.join(dir, 'types' + typesExt);
     const typesSrc = fs.existsSync(typesPath) ? readText(typesPath) : '';
-    const block = typesSrc.match(/export type\s+\w+Props\s*=\s*\{([\s\S]*?)\n\};/);
+    const block = typesSrc.match(/export type\s+\w+Props\s*=\s*\{([\s\S]*?)\n\}\s*;?/);
     const props = block ? [...block[1].matchAll(/^ {4}(\w+)\??:/gm)].map((m) => m[1]) : [];
     const emits = [...src.matchAll(/\(e:\s*'([^']+)'/g)].map((m) => m[1]);
     return { props, emits };
@@ -113,7 +113,9 @@ function verify(name, dir, ctx) {
         if (n.startsWith('[event]')) {
             eventStarted = true;
             const e = n.slice('[event]'.length);
-            if (!/^[a-z][a-z0-9]*$/.test(e)) errors.push(`事件名「${n}」不是小写事件名`);
+            /** v-model 事件固定为 update:xxx，冒号后的字段名沿用 camelCase；其余事件为全小写 */
+            if (!/^[a-z][a-z0-9]*(?::[A-Za-z][A-Za-z0-9]*)?$/.test(e))
+                errors.push(`事件名「${n}」不合法（普通事件全小写，v-model 事件为 update:xxx）`);
             eventNames.push(e);
         } else {
             if (eventStarted) errors.push(`属性「${n}」排在事件之后`);

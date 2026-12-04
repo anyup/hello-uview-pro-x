@@ -120,7 +120,7 @@ function readDoc(src) {
 
 /** 解析 types 里的 XxxProps 字段（名字、类型、注释） */
 function readProps(typesSrc) {
-    const m = typesSrc.match(/export type\s+\w+Props\s*=\s*\{([\s\S]*?)\n\};/);
+    const m = typesSrc.match(/export type\s+\w+Props\s*=\s*\{([\s\S]*?)\n\}\s*;?/);
     if (!m) return [];
     const lines = m[1].split('\n');
     const props = [];
@@ -153,7 +153,12 @@ function readProps(typesSrc) {
         const f = line.match(/^ {4}(\w+)\??:\s*(.*)$/);
         if (f) {
             let type = f[2];
-            while (!/;\s*$/.test(type) && i + 1 < lines.length) type += ' ' + lines[++i].trim();
+            /** 兼容不写分号的字段：下一行已是新字段或注释时即结束，不跨字段拼接 */
+            while (!/;\s*$/.test(type) && i + 1 < lines.length) {
+                const next = lines[i + 1];
+                if (/^ {4}\w+\??:/.test(next) || /^\s*\/\*/.test(next) || !next.trim()) break;
+                type += ' ' + lines[++i].trim();
+            }
             props.push({ name: f[1], type: flat(type.replace(/;\s*$/, '')), comment });
             comment = '';
         }

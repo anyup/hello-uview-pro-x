@@ -57,10 +57,16 @@ function readDocBlock(src) {
     return src.slice(start, end === -1 ? undefined : end);
 }
 
-/** withDefaults 里的默认值键 */
-function readDefaultKeys(src) {
-    const wd = src.match(/withDefaults\([\s\S]*?\n\}\)/);
-    return wd ? [...wd[0].matchAll(/^ {4}(\w+):/gm)].map((m) => m[1]) : [];
+/**
+ * 属性真身：types 的 XxxProps 字段。
+ * withDefaults 只包含显式给了默认值的键，可作为清单会漏掉可继承/可选的 prop。
+ */
+function readPropKeys(dir) {
+    const file = ['types.ts', 'types.uts'].map((n) => path.join(dir, n)).find((p) => fs.existsSync(p));
+    if (!file) return [];
+    const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    const block = src.match(/export type\s+\w+Props\s*=\s*\{([\s\S]*?)\n\}\s*;?/);
+    return block ? [...block[1].matchAll(/^ {4}(\w+)\??:/gm)].map((m) => m[1]) : [];
 }
 
 /** defineEmits 里的事件名 */
@@ -89,7 +95,7 @@ for (const name of components) {
     const tutorial = doc.match(/@tutorial\s+(\S+)/)?.[1] || '';
     const hasExample = /@example\s+/.test(doc);
 
-    const codeProps = readDefaultKeys(src);
+    const codeProps = readPropKeys(dir);
     const codeEvents = readEmits(src);
 
     const docPropSet = new Set(docProps.map((p) => norm(p.name)));
