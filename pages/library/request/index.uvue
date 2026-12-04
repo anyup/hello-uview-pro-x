@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import type { JsonObject } from '@/uni_modules/uview-pro-x';
+    import type { JsonObject } from '@/uni_modules/uview-pro-x';
     import { http, useLocale } from '@/uni_modules/uview-pro-x';
     import type { HttpCallConfig, HttpError, HttpResponse } from '@/uni_modules/uview-pro-x';
     import { codes } from './code';
