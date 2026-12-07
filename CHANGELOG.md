@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.29（2026-12-07）
+
+### ♻️ Code Refactoring | 代码重构
+
+- 完善 ux-back-top 和 ux-alert-tips 组件文档，修正 ux-back-top 类型定义，删除冗余的词表说明
+
 ## 2.0.28（2026-12-07）
 
 ### 💄 Styles | 风格
