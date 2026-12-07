@@ -113,9 +113,9 @@ function verify(name, dir, ctx) {
         if (n.startsWith('[event]')) {
             eventStarted = true;
             const e = n.slice('[event]'.length);
-            /** v-model 事件固定为 update:xxx，冒号后的字段名沿用 camelCase；其余事件为全小写 */
-            if (!/^[a-z][a-z0-9]*(?::[A-Za-z][A-Za-z0-9]*)?$/.test(e))
-                errors.push(`事件名「${n}」不合法（普通事件全小写，v-model 事件为 update:xxx）`);
+            /** 事件名沿用库既有口径：字母开头，允许 camelCase 或 kebab（如 getMore、content-click）；v-model 事件固定为 update:xxx */
+            if (!/^[a-zA-Z][a-zA-Z0-9-]*(?::[A-Za-z][A-Za-z0-9]*)?$/.test(e))
+                errors.push(`事件名「${n}」不合法（字母开头，可含数字与连字符；v-model 事件为 update:xxx）`);
             eventNames.push(e);
         } else {
             if (eventStarted) errors.push(`属性「${n}」排在事件之后`);
