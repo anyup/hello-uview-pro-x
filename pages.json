@@ -403,6 +403,12 @@
           "style": {
             "navigationBarTitleText": "Swiper 轮播图"
           }
+        },
+        {
+          "path": "qrcode/index",
+          "style": {
+            "navigationBarTitleText": "Qrcode 二维码"
+          }
         }
       ]
     },

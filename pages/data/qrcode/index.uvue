@@ -1,0 +1,321 @@
+<template>
+    <demo-page :title="t('qrcode.title')" :subtitle="t('qrcode.subtitle')">
+
+        <!-- 基础用法 -->
+        <demo-block :title="t('qrcode.basicTitle')" :desc="t('qrcode.basicDesc')" :code="codes.basic">
+            <view class="qrcode-center">
+                <ux-qrcode
+                    text="https://x.uviewpro.cn"
+                    @complete="onBasicComplete"
+                    @error="onBasicError"
+                />
+            </view>
+            <text v-if="basicInfo != ''" class="qrcode-tip">{{ basicInfo }}</text>
+        </demo-block>
+
+        <!-- 自定义尺寸 -->
+        <demo-block :title="t('qrcode.sizeTitle')" :desc="t('qrcode.sizeDesc')" :code="codes.size">
+            <view class="qrcode-row">
+                <view class="qrcode-col">
+                    <ux-qrcode :size="88" text="https://x.uviewpro.cn" />
+                    <text class="qrcode-label">88px</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode :size="104" text="https://x.uviewpro.cn" />
+                    <text class="qrcode-label">104px</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode :size="120" text="https://x.uviewpro.cn" />
+                    <text class="qrcode-label">120px</text>
+                </view>
+            </view>
+        </demo-block>
+
+        <!-- 颜色与形状 -->
+        <demo-block :title="t('qrcode.shapeTitle')" :desc="t('qrcode.shapeDesc')" :code="codes.shape">
+            <view class="qrcode-row">
+                <view class="qrcode-col">
+                    <ux-qrcode
+                        :size="132"
+                        text="https://x.uviewpro.cn"
+                        color="#2979ff"
+                        bg-color="#f4f6fb"
+                        dot-shape="circle"
+                        eye-shape="round"
+                    />
+                    <text class="qrcode-label">circle / round</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode
+                        :size="132"
+                        text="https://x.uviewpro.cn"
+                        color="#fa3534"
+                        dot-shape="square"
+                        eye-shape="circle"
+                    />
+                    <text class="qrcode-label">square / circle</text>
+                </view>
+            </view>
+        </demo-block>
+
+        <!-- 中心 logo -->
+        <demo-block :title="t('qrcode.logoTitle')" :desc="t('qrcode.logoDesc')" :code="codes.logo">
+            <view class="qrcode-center">
+                <ux-qrcode
+                    :size="200"
+                    text="https://x.uviewpro.cn"
+                    logo="/static/logo.png"
+                    :logo-width="44"
+                    :logo-height="44"
+                    error-level="Q"
+                />
+            </view>
+        </demo-block>
+
+        <!-- 纠错等级 -->
+        <demo-block :title="t('qrcode.errorLevelTitle')" :desc="t('qrcode.errorLevelDesc')" :code="codes.errorLevel">
+            <view class="qrcode-row">
+                <view class="qrcode-col">
+                    <ux-qrcode :size="72" text="https://x.uviewpro.cn" error-level="L" />
+                    <text class="qrcode-label">L · 7%</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode :size="72" text="https://x.uviewpro.cn" error-level="M" />
+                    <text class="qrcode-label">M · 15%</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode :size="72" text="https://x.uviewpro.cn" error-level="Q" />
+                    <text class="qrcode-label">Q · 25%</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode :size="72" text="https://x.uviewpro.cn" error-level="H" />
+                    <text class="qrcode-label">H · 30%</text>
+                </view>
+            </view>
+        </demo-block>
+
+        <!-- 静区宽度 -->
+        <demo-block :title="t('qrcode.paddingTitle')" :desc="t('qrcode.paddingDesc')" :code="codes.padding">
+            <view class="qrcode-row">
+                <view class="qrcode-col">
+                    <ux-qrcode :size="96" :padding="0" text="https://x.uviewpro.cn" />
+                    <text class="qrcode-label">0</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode :size="96" :padding="8" text="https://x.uviewpro.cn" />
+                    <text class="qrcode-label">8</text>
+                </view>
+                <view class="qrcode-col">
+                    <ux-qrcode :size="96" :padding="24" text="https://x.uviewpro.cn" />
+                    <text class="qrcode-label">24</text>
+                </view>
+            </view>
+        </demo-block>
+
+        <!-- 状态覆盖层 -->
+        <demo-block :title="t('qrcode.statusTitle')" :desc="t('qrcode.statusDesc')" :code="codes.status">
+            <view class="qrcode-center">
+                <ux-qrcode
+                    ref="statusRef"
+                    :size="180"
+                    :show-status="statusExpired"
+                    text="https://x.uviewpro.cn"
+                >
+                    <template #status>
+                        <view class="qrcode-status">
+                            <text class="qrcode-status__text">{{ t('qrcode.expiredText') }}</text>
+                            <ux-button size="small" type="primary" @click="onStatusRefresh">{{ t('qrcode.refreshAction') }}</ux-button>
+                        </view>
+                    </template>
+                </ux-qrcode>
+            </view>
+            <ux-gap :height="12" />
+            <view class="qrcode-actions">
+                <view class="qrcode-action">
+                    <ux-button size="small" @click="onStatusRestore">{{ t('qrcode.restoreAction') }}</ux-button>
+                </view>
+            </view>
+        </demo-block>
+
+        <!-- 实例方法 -->
+        <demo-block :title="t('qrcode.methodsTitle')" :desc="t('qrcode.methodsDesc')" :code="codes.methods">
+            <view class="qrcode-center">
+                <ux-qrcode
+                    ref="methodsRef"
+                    :size="180"
+                    text="https://x.uviewpro.cn"
+                    @complete="onMethodsComplete"
+                />
+            </view>
+            <text v-if="methodInfo != ''" class="qrcode-tip">{{ methodInfo }}</text>
+            <ux-gap :height="12" />
+            <view class="qrcode-actions">
+                <view class="qrcode-action">
+                    <ux-button size="small" type="primary" @click="onExport">{{ t('qrcode.exportAction') }}</ux-button>
+                </view>
+                <view class="qrcode-action">
+                    <ux-button size="small" @click="onRefresh">{{ t('qrcode.refreshAction') }}</ux-button>
+                </view>
+            </view>
+            <image v-if="preview != ''" :src="preview" class="qrcode-preview" mode="widthFix" />
+        </demo-block>
+
+        <!-- 动态内容 -->
+        <demo-block :title="t('qrcode.dynamicTitle')" :desc="t('qrcode.dynamicDesc')" :code="codes.dynamic">
+            <ux-input v-model="dynamicText" :placeholder="t('qrcode.inputPlaceholder')" border />
+            <ux-gap :height="12" />
+            <view class="qrcode-center">
+                <ux-qrcode :size="180" :text="dynamicText" />
+            </view>
+        </demo-block>
+
+    </demo-page>
+</template>
+
+<script setup lang="ts">
+import { useLocale } from '@/uni_modules/uview-pro-x';
+import { codes } from './code';
+
+const { t } = useLocale('demo');
+
+/** 基础演示：complete 回传的 dataURL 长度提示 */
+const basicInfo = ref<string>('');
+
+/** 状态覆盖层是否显示：点击「刷新」后收起，可再次恢复 */
+const statusExpired = ref<boolean>(true);
+
+/** 状态覆盖层演示：刷新后隐藏覆盖层 */
+const statusRef = ref<any>(null);
+
+/** 实例方法演示：组件暴露 toDataURL / refresh */
+const methodsRef = ref<any>(null);
+
+/** 实例方法演示：complete 回传信息 */
+const methodInfo = ref<string>('');
+
+/** 导出的 png dataURL，用于本地预览 */
+const preview = ref<string>('');
+
+/** 动态内容：输入即重绘 */
+const dynamicText = ref<string>('https://x.uviewpro.cn');
+
+/**
+ * 基础演示：首帧绘制完成，展示导出图的 dataURL 长度
+ * @param image png 的 base64 dataURL
+ */
+function onBasicComplete(image: string): void {
+    if (image == '') return;
+    basicInfo.value = t('qrcode.generatedTip') + ' ' + image.length.toString();
+}
+
+/**
+ * 基础演示：内容为空或超出容量等异常
+ * @param errMsg 错误文案
+ */
+function onBasicError(errMsg: string): void {
+    uni.showToast({ title: errMsg, icon: 'none' });
+}
+
+/** 状态覆盖层：刷新并收起覆盖层 */
+function onStatusRefresh(): void {
+    statusExpired.value = false;
+    statusRef.value?.refresh();
+}
+
+/** 状态覆盖层：重新遮罩，便于反复演示 */
+function onStatusRestore(): void {
+    statusExpired.value = true;
+}
+
+/**
+ * 实例方法演示：首帧完成后记录 dataURL 长度
+ * @param image png 的 base64 dataURL
+ */
+function onMethodsComplete(image: string): void {
+    if (image == '') return;
+    methodInfo.value = t('qrcode.generatedTip') + ' ' + image.length.toString();
+}
+
+/** 实例方法：主动导出 dataURL 并预览 */
+function onExport(): void {
+    const image = methodsRef.value?.toDataURL() ?? '';
+    if (image == '') {
+        uni.showToast({ title: t('qrcode.exportEmptyTip'), icon: 'none' });
+        return;
+    }
+    preview.value = image;
+}
+
+/** 实例方法：强制重绘（尺寸变化后也走这里） */
+function onRefresh(): void {
+    methodsRef.value?.refresh();
+}
+</script>
+
+<style lang="scss">
+.qrcode-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.qrcode-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-left: 6px;
+    margin-right: 6px;
+}
+
+.qrcode-center {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.qrcode-label {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #909399;
+}
+
+.qrcode-tip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #909399;
+    text-align: center;
+}
+
+.qrcode-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.qrcode-action {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+.qrcode-preview {
+    margin-top: 12px;
+    width: 100%;
+}
+
+.qrcode-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.qrcode-status__text {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #606266;
+}
+</style>
