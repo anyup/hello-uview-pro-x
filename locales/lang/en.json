@@ -1860,6 +1860,21 @@
             "imgModeTitle": "Image Mode img-mode",
             "imgModeDesc": "Set the image crop mode via img-mode: aspectFill keeps aspect ratio, scaleToFill stretches to fill."
         },
+        "avatarGroup": {
+            "title": "Avatar Group",
+            "subtitle": "Stacks avatars in a row with unified size and shape, proportional overlap, and a +N collapse once the count exceeds max.",
+            "basicTitle": "Basic Stack",
+            "basicDesc": "Drop ux-avatar straight into the group; each avatar overlaps the previous one without manual negative margins.",
+            "maxTitle": "Collapse Over Limit",
+            "maxDesc": "With max=3 only the first 3 avatars show and the remaining 3 collapse into +3 at the end.",
+            "collapseTextTitle": "Custom Collapse Text & Size",
+            "collapseTextDesc": "collapse-text replaces +N, collapse-text-size adjusts its font size, and @exceed reports the hidden count.",
+            "inheritTitle": "Inherit Size & Shape",
+            "inheritDesc": "Set size and shape once on the group; avatars that leave them unset inherit them.",
+            "overlapTitle": "Overlap Ratio",
+            "overlapDesc": "overlap=0 means no overlap, 0.5 covers half an avatar; the default is 0.3.",
+            "exceedToast": "Hidden avatars: "
+        },
         "rate": {
             "title": "Rate",
             "subtitle": "Used for satisfaction surveys, star ratings, etc. Supports sliding selection, half stars and custom styles.",
@@ -2293,6 +2308,7 @@
             "imageDesc": "Image supporting fade-in/loading/error/radius",
             "tabsDesc": "Tabs supporting scroll/badges/custom colors",
             "avatarDesc": "Avatar supporting image/text/gender and level badges",
+            "avatarGroupDesc": "Avatar group with stacking, size inheritance and +N collapse",
             "statusBarDesc": "Status bar for immersive system status bar adaptation",
             "popupDesc": "Popup supporting top/bottom/left/right/center directions",
             "popoverDesc": "Popover menu with six placements/arrow/mask/edge flipping",

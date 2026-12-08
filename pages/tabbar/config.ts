@@ -41,7 +41,8 @@ const basicComponentItems: MenuItem[] = [
     { name: 'Badge', zhName: '角标', desc: 'tabbarMenu.badgeDesc', icon: 'B', path: 'basic/badge/index' },
     { name: 'Tag', zhName: '标签', desc: 'tabbarMenu.tagDesc', icon: 'T', path: 'basic/tag/index' },
     { name: 'Text', zhName: '文本', desc: 'tabbarMenu.textDesc', icon: 'T', path: 'basic/text/index' },
-    { name: 'Avatar', zhName: '头像', desc: 'tabbarMenu.avatarDesc', icon: 'A', path: 'basic/avatar/index' }
+    { name: 'Avatar', zhName: '头像', desc: 'tabbarMenu.avatarDesc', icon: 'A', path: 'basic/avatar/index' },
+    { name: 'AvatarGroup', zhName: '头像组', desc: 'tabbarMenu.avatarGroupDesc', icon: 'A', path: 'basic/avatarGroup/index' }
 ];
 
 /** 表单组件 */

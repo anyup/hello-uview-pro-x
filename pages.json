@@ -267,6 +267,12 @@
           "style": {
             "navigationBarTitleText": "Avatar 头像"
           }
+        },
+        {
+          "path": "avatarGroup/index",
+          "style": {
+            "navigationBarTitleText": "AvatarGroup 头像组"
+          }
         }
       ]
     },

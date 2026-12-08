@@ -1,0 +1,100 @@
+<template>
+    <demo-page :title="t('avatarGroup.title')" :subtitle="t('avatarGroup.subtitle')">
+
+        <!-- 基础层叠 -->
+        <demo-block :title="t('avatarGroup.basicTitle')" :desc="t('avatarGroup.basicDesc')" :code="codes.basic">
+            <ux-avatar-group>
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar1.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar2.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar3.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar4.png" />
+            </ux-avatar-group>
+        </demo-block>
+
+        <!-- 超出折叠 -->
+        <demo-block :title="t('avatarGroup.maxTitle')" :desc="t('avatarGroup.maxDesc')" :code="codes.max">
+            <ux-avatar-group :max="3">
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar1.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar2.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar3.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar4.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar5.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar6.png" />
+            </ux-avatar-group>
+        </demo-block>
+
+        <!-- 自定义折叠文案 -->
+        <demo-block :title="t('avatarGroup.collapseTextTitle')" :desc="t('avatarGroup.collapseTextDesc')" :code="codes.collapseText">
+            <ux-avatar-group
+                collapse-text="更多"
+                collapse-text-size="12"
+                :max="3"
+                @exceed="onExceed"
+            >
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar1.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar2.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar3.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar4.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar5.png" />
+            </ux-avatar-group>
+        </demo-block>
+
+        <!-- 尺寸与形状继承 -->
+        <demo-block :title="t('avatarGroup.inheritTitle')" :desc="t('avatarGroup.inheritDesc')" :code="codes.inherit">
+            <ux-avatar-group shape="square" size="large">
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar1.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar2.png" />
+                <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar3.png" />
+            </ux-avatar-group>
+        </demo-block>
+
+        <!-- 重叠比例 -->
+        <demo-block :title="t('avatarGroup.overlapTitle')" :desc="t('avatarGroup.overlapDesc')" :code="codes.overlap">
+            <view class="avatar-group-row">
+                <view class="avatar-group-item">
+                    <ux-avatar-group :overlap="0">
+                        <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar1.png" />
+                        <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar2.png" />
+                        <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar3.png" />
+                    </ux-avatar-group>
+                </view>
+                <view class="avatar-group-item">
+                    <ux-avatar-group :overlap="0.5">
+                        <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar4.png" />
+                        <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar5.png" />
+                        <ux-avatar src="https://ik.imagekit.io/anyup/uview-pro/avatar/avatar6.png" />
+                    </ux-avatar-group>
+                </view>
+            </view>
+        </demo-block>
+
+    </demo-page>
+</template>
+
+<script setup lang="ts">
+    import { useLocale } from '@/uni_modules/uview-pro-x';
+    import { codes } from './code';
+
+    const { t } = useLocale('demo');
+
+    /** 点击折叠位：拿到被折叠的头像数量 */
+    const onExceed = (count: number) => {
+        uni.showToast({ title: t('avatarGroup.exceedToast') + count, icon: 'none' });
+    };
+</script>
+
+<style lang="scss">
+
+    .avatar-group-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    /* 两组对比的间隔：App 端不支持后代/标签选择器，用外层 view 承接间距 */
+    .avatar-group-item {
+        margin-right: 24px;
+        margin-bottom: 12px;
+    }
+</style>

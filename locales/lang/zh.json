@@ -1860,6 +1860,21 @@
             "imgModeTitle": "图片裁剪模式 img-mode",
             "imgModeDesc": "通过 img-mode 设置图片裁剪模式，aspectFill 为等比填充，scaleToFill 为拉伸铺满。"
         },
+        "avatarGroup": {
+            "title": "AvatarGroup 头像组",
+            "subtitle": "把多个头像横向叠放，支持统一尺寸形状、按比例互相压盖，超出数量后折叠为 +N。",
+            "basicTitle": "基础层叠",
+            "basicDesc": "把 ux-avatar 直接放进组里，后一个自动压住前一个，不需要自己写负边距。",
+            "maxTitle": "超出折叠",
+            "maxDesc": "max=3 时只显示前 3 个头像，其余 3 个折叠成 +3 显示在末尾。",
+            "collapseTextTitle": "自定义折叠文案与字号",
+            "collapseTextDesc": "collapse-text 替换 +N 文案，collapse-text-size 单独调字号，@exceed 拿到被折叠的数量做跳转。",
+            "inheritTitle": "尺寸与形状继承",
+            "inheritDesc": "组上统一设置 size 与 shape，子头像不传即继承，不用逐个重复配置。",
+            "overlapTitle": "重叠比例",
+            "overlapDesc": "overlap 取 0 时不重叠，取 0.5 时压住半个头像，默认 0.3。",
+            "exceedToast": "被折叠的头像数量："
+        },
         "rate": {
             "title": "Rate 评分",
             "subtitle": "一般用于满意度调查、星型评分等场景，支持滑动选择、半星与自定义样式。",
@@ -2293,6 +2308,7 @@
             "imageDesc": "图片，支持淡入动画/加载中/失败提示/圆角",
             "tabsDesc": "标签，支持滚动/徽标/自定义颜色",
             "avatarDesc": "头像，支持图片/文字/性别等级角标",
+            "avatarGroupDesc": "头像组，支持层叠、尺寸继承与超出折叠",
             "statusBarDesc": "状态栏，沉浸式适配系统状态栏高度",
             "popupDesc": "弹窗，支持上/下/左/右/中多个方向",
             "popoverDesc": "气泡菜单，六档方位/箭头/遮罩/越界翻转",
