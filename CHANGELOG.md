@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.1（2026-12-09）
+
+### ✨ Features | 新功能
+
+- **ux-qrcode:** 新增二维码组件 ux-qrcode 及核心编码能力，组件支持自定义内容、尺寸、颜色、纠错等级、中心 logo、定位符与数据点形状等配置，适配多端运行环境，提供绘制成功与失败事件回调
+- **easycom:** 新增 ux-qrcode 组件的 easycom 配置文件，包含组件属性、插槽、事件等详细说明
+- **qrcode:** 新增二维码组件演示页面及相关资源，包含了基础用法、自定义尺寸、颜色形状、中心 logo、纠错等级、静区宽度、状态覆盖层、实例方法、动态内容等多种演示场景
+- 新增二维码组件的配置项，将其加入到页面菜单中
+
 ## 2.1.0（2026-12-08）
 
 ### ✨ Features | 新功能
