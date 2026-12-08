@@ -70,7 +70,8 @@ const dataComponentItems: MenuItem[] = [
     { name: 'CircleProgress', zhName: '环形进度条', desc: 'tabbarMenu.circleProgressDesc', icon: 'C', path: 'data/circleProgress/index' },
     { name: 'CountTo', zhName: '数字滚动', desc: 'tabbarMenu.countToDesc', icon: 'C', path: 'data/countTo/index' },
     { name: 'CountDown', zhName: '倒计时', desc: 'tabbarMenu.countDownDesc', icon: 'C', path: 'data/countDown/index' },
-    { name: 'Swiper', zhName: '轮播图', desc: 'tabbarMenu.swiperDesc', icon: 'S', path: 'data/swiper/index' }
+    { name: 'Swiper', zhName: '轮播图', desc: 'tabbarMenu.swiperDesc', icon: 'S', path: 'data/swiper/index' },
+    { name: 'Qrcode', zhName: '二维码', desc: 'tabbarMenu.qrcodeDesc', icon: 'Q', path: 'data/qrcode/index' }
 ];
 
 /** 反馈组件 */
