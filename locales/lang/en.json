@@ -2424,6 +2424,14 @@
             "darkModeLight": "Light",
             "darkModeDark": "Dark"
         },
+        "settings": {
+            "title": "Appearance & Language",
+            "subtitle": "Theme, appearance and language take effect instantly",
+            "language": "Language",
+            "langZh": "简体中文",
+            "langEn": "English",
+            "done": "Done"
+        },
         "tabbarLibrary": {
             "title": "Tools",
             "subtitle": "Utility functions and Hooks"

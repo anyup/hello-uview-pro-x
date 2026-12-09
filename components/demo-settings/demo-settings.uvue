@@ -1,0 +1,271 @@
+<template>
+    <!-- 外观与语言设置：由导航栏右侧按钮触发，居中弹出；主题色 / 暗黑模式 / 多语言改完即时生效。
+         点遮罩、右上角关闭图标或底部「完成」都能收起 -->
+    <ux-popup
+        v-model:show="visible"
+        mode="center"
+        width="86%"
+        :border-radius="18"
+        :custom-style="cssVarsStyle"
+        closeable
+        :close-icon-size="14"
+        close-icon-color="#b0b0b0"
+    >
+        <view class="demo-settings">
+            <view class="demo-settings-head">
+                <text class="demo-settings-title">{{ t('settings.title') }}</text>
+                <text class="demo-settings-sub">{{ t('settings.subtitle') }}</text>
+            </view>
+
+            <!-- 主题色：色点选中态用主题主色描边 + 勾选 -->
+            <view class="demo-settings-group">
+                <text class="demo-settings-label">{{ t('tabbarComponents.themeTitle') }}</text>
+                <view class="demo-settings-themes">
+                    <view
+                        class="demo-settings-theme"
+                        v-for="(th, thIdx) in themes"
+                        :key="thIdx"
+                        @click="setTheme(th.name)"
+                    >
+                        <view class="demo-settings-dot" :class="{ 'is-active': currentTheme?.name === th.name }">
+                            <view
+                                class="demo-settings-dot-fill"
+                                :style="'background-color:' + $u.strOr(th.color.primary, $u.color.primary)"
+                            >
+                                <text class="demo-settings-dot-check" v-if="currentTheme?.name === th.name">✓</text>
+                            </view>
+                        </view>
+                        <text class="demo-settings-theme-label">{{ themeLabel(th.name) }}</text>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 暗黑模式：自动 / 亮色 / 暗黑 -->
+            <view class="demo-settings-group">
+                <text class="demo-settings-label">{{ t('tabbarComponents.darkModeTitle') }}</text>
+                <view class="demo-settings-segment">
+                    <view
+                        class="demo-settings-segment-item"
+                        :class="{ 'is-active': darkMode === dm.value }"
+                        v-for="(dm, dmIdx) in darkModes"
+                        :key="dmIdx"
+                        @click="setDarkMode(dm.value)"
+                    >
+                        <text class="demo-settings-segment-text" :class="{ 'is-active': darkMode === dm.value }">{{ dm.label }}</text>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 多语言：选项用各语言的自称，切换后整站文案即时更新 -->
+            <view class="demo-settings-group">
+                <text class="demo-settings-label">{{ t('settings.language') }}</text>
+                <view class="demo-settings-segment">
+                    <view
+                        class="demo-settings-segment-item"
+                        :class="{ 'is-active': currentLocale?.name === lg.value }"
+                        v-for="(lg, lgIdx) in languages"
+                        :key="lgIdx"
+                        @click="setLocale(lg.value)"
+                    >
+                        <text class="demo-settings-segment-text" :class="{ 'is-active': currentLocale?.name === lg.value }">{{ lg.label }}</text>
+                    </view>
+                </view>
+            </view>
+
+            <view class="demo-settings-done" :style="$u.toStyle(doneStyle)" @click="closeSettings">
+                <text class="demo-settings-done-text">{{ t('settings.done') }}</text>
+            </view>
+        </view>
+    </ux-popup>
+</template>
+
+<script setup lang="ts">
+import { $u, useLocale, useTheme, type DarkMode, type JsonObject } from '@/uni_modules/uview-pro-x';
+
+defineOptions({
+    name: 'demo-settings',
+    styleIsolation: 'app'
+});
+
+/** 弹窗显隐：父级写 v-model:show，弹窗内部收起时回写 */
+const visible = defineModel<boolean>('show', { type: Boolean, default: false });
+
+/** 文案取 demo 命名空间，主题名与暗黑模式沿用首页同一套 key */
+const { t, currentLocale, setLocale } = useLocale('demo');
+const { cssVars, themes, currentTheme, darkMode, setTheme, setDarkMode } = useTheme();
+
+/**
+ * 弹窗内容挂在页面根节点之外，拿不到页面注入的主题 CSS 变量，
+ * 这里单独把当前主题变量下发到弹窗内容根节点，暗黑模式与多主题才会生效
+ */
+const cssVarsStyle = computed(() => $u.toStyle(cssVars.value));
+
+// 主题只存 name，展示文案在这里做国际化
+const themeLabel = (name: string): string => {
+    let key = 'tabbarComponents.themeDefault';
+    if (name === 'purple') key = 'tabbarComponents.themePurple';
+    else if (name === 'green') key = 'tabbarComponents.themeGreen';
+    else if (name === 'orange') key = 'tabbarComponents.themeOrange';
+    else if (name === 'dark') key = 'tabbarComponents.themeDark';
+    return t(key);
+};
+
+// 暗黑模式选项（随语言响应式更新）
+const darkModes = computed<{ value: DarkMode; label: string }[]>(() => [
+    { value: 'auto', label: t('tabbarComponents.darkModeAuto') },
+    { value: 'light', label: t('tabbarComponents.darkModeLight') },
+    { value: 'dark', label: t('tabbarComponents.darkModeDark') }
+]);
+
+// 语言选项：简体中文 / English 按各自语言自称，不随当前语言变化
+const languages = computed<{ value: string; label: string }[]>(() => [
+    { value: 'zh-CN', label: t('settings.langZh') },
+    { value: 'en-US', label: t('settings.langEn') }
+]);
+
+// 「完成」按钮用与导航栏同一套主题主色渐变
+const doneStyle = computed<JsonObject>(() => {
+    const style: JsonObject = {};
+    const end = $u.mixColor($u.color.primary, '#000000', 0.5);
+    style['background-image'] = 'linear-gradient(90deg, ' + $u.color.primary + ' 0%, ' + end + ' 100%)';
+    return style;
+});
+
+const closeSettings = (): void => {
+    visible.value = false;
+};
+</script>
+
+<style lang="scss" scoped>
+/* 外观与语言弹窗：分段卡片式排版，配色全部取主题变量以跟随主题与暗黑模式 */
+.demo-settings {
+    padding: 24px 18px 20px;
+}
+
+.demo-settings-head {
+    /* 让出右上角关闭图标的位置 */
+    padding-right: 28px;
+}
+
+.demo-settings-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: $u-main-color;
+}
+
+.demo-settings-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: $u-tips-color;
+}
+
+.demo-settings-group {
+    margin-top: 18px;
+}
+
+.demo-settings-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: $u-main-color;
+}
+
+/* 主题色：一行五个色点，选中的加主色描边与白色勾 */
+.demo-settings-themes {
+    display: flex;
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.demo-settings-theme {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 20%;
+}
+
+.demo-settings-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.demo-settings-dot.is-active {
+    border-color: $u-type-primary;
+}
+
+.demo-settings-dot-fill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+}
+
+.demo-settings-dot-check {
+    font-size: 12px;
+    color: #ffffff;
+}
+
+.demo-settings-theme-label {
+    margin-top: 6px;
+    font-size: 11px;
+    color: $u-tips-color;
+}
+
+/* 暗黑模式 / 语言：浅底分段控件，选中项反白并转主色文字 */
+.demo-settings-segment {
+    display: flex;
+    flex-direction: row;
+    margin-top: 10px;
+    padding: 3px;
+    border-radius: 10px;
+    background-color: $u-bg-gray-light;
+}
+
+.demo-settings-segment-item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.demo-settings-segment-item.is-active {
+    background-color: $u-bg-white;
+}
+
+.demo-settings-segment-text {
+    font-size: 13px;
+    color: $u-content-color;
+}
+
+.demo-settings-segment-text.is-active {
+    font-weight: 600;
+    color: $u-type-primary;
+}
+
+/* 完成按钮：与导航栏同一套主题主色渐变 */
+.demo-settings-done {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    margin-top: 22px;
+    border-radius: 21px;
+}
+
+.demo-settings-done-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+}
+</style>

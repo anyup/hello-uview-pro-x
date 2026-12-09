@@ -19,7 +19,14 @@
             :border-bottom="false"
             :title-color="$u.color.whiteColor"
             :back-icon-color="$u.color.whiteColor"
-        ></ux-navbar>
+        >
+            <!-- 右侧「外观与语言」入口：主题 / 暗黑模式 / 多语言收在一个居中弹窗里切换 -->
+            <template #right>
+                <view class="demo-navbar-action" @click="openSettings">
+                    <ux-icon name="setting-fill" size="16" :color="$u.color.whiteColor"></ux-icon>
+                </view>
+            </template>
+        </ux-navbar>
         <view class="demo-header" v-if="!props.hideHeader">
             <!-- 主题色装饰条 -->
             <view class="demo-header-accent"></view>
@@ -52,7 +59,14 @@
             :border-bottom="false"
             :title-color="$u.color.whiteColor"
             :back-icon-color="$u.color.whiteColor"
-        ></ux-navbar>
+        >
+            <!-- 右侧「外观与语言」入口：主题 / 暗黑模式 / 多语言收在一个居中弹窗里切换 -->
+            <template #right>
+                <view class="demo-navbar-action" @click="openSettings">
+                    <ux-icon name="setting-fill" size="16" :color="$u.color.whiteColor"></ux-icon>
+                </view>
+            </template>
+        </ux-navbar>
         <view class="demo-header" v-if="!props.hideHeader">
             <!-- 主题色装饰条 -->
             <view class="demo-header-accent"></view>
@@ -72,6 +86,9 @@
             :active-color="$u.color.primary"></ux-tabbar>
     </view>
     <!-- #endif -->
+
+    <!-- 外观与语言设置：导航栏右侧按钮打开，主题色 / 暗黑模式 / 多语言集中在独立组件里 -->
+    <demo-settings v-model:show="settingsVisible" />
 </template>
 
 <script setup lang="ts">
@@ -176,6 +193,13 @@ import type { JsonObject } from '@/uni_modules/uview-pro-x';
 		return style;
 	});
 
+	// 外观与语言弹窗的显隐：内容与逻辑都在 demo-settings 组件里，这里只留入口按钮
+	const settingsVisible = ref<boolean>(false);
+
+	const openSettings = (): void => {
+		settingsVisible.value = true;
+	};
+
 	// App：scroll-view 容器自身滚动时上报（页面把 usePageScroll().onScroll 绑到这里）
 	// 注意：demo 容器根节点未限高时实际滚动发生在页面层，此通道不会触发，
 	// 由页面脚本自己注册的 onPageScroll 兜底（ux-back-top 内部也是这么做的）
@@ -249,5 +273,16 @@ import type { JsonObject } from '@/uni_modules/uview-pro-x';
     min-height: 100vh;
     /* #endif */
     background-color: $u-bg-color;
+}
+
+/* 导航栏右侧「外观与语言」按钮：半透明白圆底，压在主题渐变上 */
+.demo-navbar-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.18);
 }
 </style>
