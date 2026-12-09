@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.2（2026-12-09）
+
+### ✨ Features | 新功能
+
+- 演示项目新增外观与语言设置组件，包含主题色切换、明暗模式选择和多语言切换功能，改完即时生效
+
 ## 2.1.1（2026-12-09）
 
 ### ✨ Features | 新功能
