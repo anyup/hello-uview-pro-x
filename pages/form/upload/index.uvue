@@ -1,0 +1,1281 @@
+<template>
+    <demo-page :title="t('upload.title')" :subtitle="t('upload.subtitle')">
+
+        <!-- 选择与自动上传：左侧传 action 选完即传，右侧不传 action 只选择 -->
+        <demo-block :title="t('upload.basicTitle')" :desc="t('upload.basicDesc')" :code="codes.basic">
+            <text class="upload-caption">{{ t('upload.captionAutoUpload') }}</text>
+            <ux-upload
+                v-model="basicFiles"
+                :action="ACTION"
+                :max-count="6"
+                :upload-text="t('upload.uploadImageText')"
+                @change="onBasicChange"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ basicTip }}</text>
+            </view>
+            <ux-gap :height="10" />
+            <text class="upload-caption">{{ t('upload.captionPickOnly') }}</text>
+            <ux-upload
+                v-model="pickFiles"
+                :max-count="3"
+                @change="onPickChange"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ pickTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 网格与列表：同一份数据切形态，尺寸 / 形状 / 裁剪方式随开关变化 -->
+        <demo-block :title="t('upload.modeTitle')" :desc="t('upload.modeDesc')" :code="codes.mode">
+            <ux-subsection
+                :list="modeOptions"
+                :current="modeIndex"
+                @change="onModeSelect"
+            />
+            <ux-gap :height="10" />
+            <view class="upload-switch-grid">
+                <view class="upload-switch-cell">
+                    <text class="upload-switch-label">{{ t('upload.captionShape') }}</text>
+                    <ux-switch v-model="shapeCircle" />
+                </view>
+                <view class="upload-switch-cell">
+                    <text class="upload-switch-label">{{ t('upload.captionFill') }}</text>
+                    <ux-switch v-model="modeFill" />
+                </view>
+            </view>
+            <ux-upload
+                v-model="modeFiles"
+                :mode="modeValue"
+                :width="88"
+                :height="88"
+                :image-mode="imageModeValue"
+                :image-shape="imageShapeValue"
+                accept="media"
+                :action="ACTION"
+                :max-count="4"
+                :show-file-name="true"
+                :show-file-size="true"
+            />
+        </demo-block>
+
+        <!-- 显示项：三个渲染开关联动同一个列表实例 -->
+        <demo-block :title="t('upload.displayItemsTitle')" :desc="t('upload.displayItemsDesc')" :code="codes.displayItems">
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.switchFileName') }}</text>
+                <ux-switch v-model="showFileName" />
+            </view>
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.switchFileSize') }}</text>
+                <ux-switch v-model="showFileSize" />
+            </view>
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.switchProgress') }}</text>
+                <ux-switch v-model="showProgress" />
+            </view>
+            <ux-upload
+                v-model="rowFiles"
+                mode="list"
+                accept="media"
+                :max-count="4"
+                :show-add="false"
+                :show-file-name="showFileName"
+                :show-file-size="showFileSize"
+                :show-progress="showProgress"
+            />
+        </demo-block>
+
+        <!-- 点击预览：preview 关掉后不再弹内置预览，只派发 preview 事件 -->
+        <demo-block :title="t('upload.previewTitle')" :desc="t('upload.previewDesc')" :code="codes.preview">
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.switchPreview') }}</text>
+                <ux-switch v-model="showPreview" />
+            </view>
+            <ux-upload
+                v-model="previewFiles"
+                :preview="showPreview"
+                :max-count="2"
+                @preview="onPreview"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ previewTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 删除与禁用：deletable 控制逐项删除，before-remove 拦截，disabled 让整块禁用 -->
+        <demo-block :title="t('upload.deleteDisabledTitle')" :desc="t('upload.deleteDisabledDesc')" :code="codes.deleteDisabled">
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.switchDeletable') }}</text>
+                <ux-switch v-model="showDeletable" />
+            </view>
+            <ux-upload
+                v-model="deleteFiles"
+                mode="list"
+                accept="media"
+                :max-count="4"
+                :show-file-size="true"
+                :deletable="showDeletable"
+                :before-remove="beforeRemove"
+                @remove="onRemoveItem"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ deleteTip }}</text>
+            </view>
+            <ux-gap :height="10" />
+            <text class="upload-caption">{{ t('upload.captionDisabled') }}</text>
+            <ux-upload
+                v-model="disabledFiles"
+                mode="list"
+                :disabled="true"
+                :deletable="false"
+                :show-file-size="true"
+            />
+        </demo-block>
+
+        <!-- 选择类型：accept 五档切换 + multiple 多选开关 -->
+        <demo-block :title="t('upload.acceptTitle')" :desc="t('upload.acceptDesc')" :code="codes.accept">
+            <ux-subsection
+                :list="acceptOptions"
+                :current="acceptIndex"
+                @change="onAcceptSelect"
+            />
+            <ux-gap :height="8" />
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.captionMultiple') }}</text>
+                <ux-switch v-model="showMultiple" />
+            </view>
+            <ux-upload
+                v-model="acceptFiles"
+                :accept="acceptValue"
+                :multiple="showMultiple"
+                :action="ACTION"
+                :max-count="6"
+                @change="onAcceptChange"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ acceptTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 选择来源与规格：相册 / 相机、原图 / 压缩图，视频固定前置 + 15 秒 -->
+        <demo-block :title="t('upload.sourceSpecTitle')" :desc="t('upload.sourceSpecDesc')" :code="codes.sourceSpec">
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.captionAlbumOnly') }}</text>
+                <ux-switch v-model="albumOnly" />
+            </view>
+            <view class="upload-switch-row">
+                <text class="upload-switch-label">{{ t('upload.captionCompressed') }}</text>
+                <ux-switch v-model="compressedOnly" />
+            </view>
+            <ux-upload
+                v-model="specFiles"
+                accept="media"
+                :action="ACTION"
+                :max-count="3"
+                :source-type="sourceTypeValue"
+                :size-type="sizeTypeValue"
+                camera="front"
+                :max-duration="15"
+                @change="onSpecChange"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ specTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 数量与格式限制：超限文件不进列表，reject 带原因交业务提示 -->
+        <demo-block :title="t('upload.limitTitle')" :desc="t('upload.limitDesc')" :code="codes.limit">
+            <ux-upload
+                v-model="limitFiles"
+                :action="ACTION"
+                :max-count="3"
+                :max-size="1024 * 1024"
+                :limit-type="imageTypes"
+                @reject="onReject"
+                @choose-fail="onChooseFail"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ limitTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 手动上传与实例方法：auto-upload 关闭后所有上传动作由按钮驱动 -->
+        <demo-block :title="t('upload.manualTitle')" :desc="t('upload.manualDesc')" :code="codes.manual">
+            <ux-upload
+                ref="manualRef"
+                v-model="manualFiles"
+                name="avatar"
+                :action="ACTION"
+                :auto-upload="false"
+                :header="uploadHeader"
+                :form-data="uploadFormData"
+                :before-upload="beforeUpload"
+                @progress="onProgress"
+                @success="onManualSuccess"
+                @fail="onFail"
+            />
+            <ux-gap :height="10" />
+            <ux-row :gutter="8">
+                <ux-col :span="4">
+                    <ux-button size="small" @click="onChooseManual">{{ t('upload.chooseAction') }}</ux-button>
+                </ux-col>
+                <ux-col :span="4">
+                    <ux-button size="small" type="primary" @click="onUploadBatch">{{ t('upload.uploadAction') }}</ux-button>
+                </ux-col>
+                <ux-col :span="4">
+                    <ux-button size="small" @click="onUploadFirst">{{ t('upload.uploadFirstAction') }}</ux-button>
+                </ux-col>
+            </ux-row>
+            <ux-gap :height="8" />
+            <ux-row :gutter="8">
+                <ux-col :span="4">
+                    <ux-button size="small" @click="onRemoveFirst">{{ t('upload.removeFirstAction') }}</ux-button>
+                </ux-col>
+                <ux-col :span="4">
+                    <ux-button size="small" @click="onAddFiles">{{ t('upload.addFilesAction') }}</ux-button>
+                </ux-col>
+                <ux-col :span="4">
+                    <ux-button size="small" @click="onClear">{{ t('upload.clearAction') }}</ux-button>
+                </ux-col>
+            </ux-row>
+            <view class="upload-status">
+                <text class="upload-status-text">{{ manualTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 失败与重试：点失败遮罩调 upload(index) 重传，组件不自动重试 -->
+        <demo-block :title="t('upload.failTitle')" :desc="t('upload.failDesc')" :code="codes.fail">
+            <ux-upload
+                v-model="failFiles"
+                :action="FAIL_ACTION"
+                :max-count="2"
+                @fail="onFailItem"
+            />
+            <view class="upload-status">
+                <text class="upload-status-text">{{ failTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 自定义入口与文件项：add 插槽 / show-add=false 外置入口 / file 插槽整项自绘 -->
+        <demo-block :title="t('upload.slotTitle')" :desc="t('upload.slotDesc')" :code="codes.slot">
+            <text class="upload-caption">{{ t('upload.captionAddSlot') }}</text>
+            <ux-upload
+                v-model="slotFiles"
+                :action="ACTION"
+                :max-count="2"
+            >
+                <template #add>
+                    <view class="upload-slot-btn">
+                        <ux-icon name="plus" size="18" color="primary" />
+                        <text class="upload-slot-text">{{ t('upload.slotText') }}</text>
+                    </view>
+                </template>
+            </ux-upload>
+            <ux-gap :height="10" />
+            <text class="upload-caption">{{ t('upload.captionShowAdd') }}</text>
+            <ux-upload
+                ref="slotRef"
+                v-model="pickerFiles"
+                :action="ACTION"
+                :show-add="false"
+                :max-count="4"
+            />
+            <ux-gap :height="8" />
+            <ux-button size="small" type="primary" @click="onChoose">{{ t('upload.chooseAction') }}</ux-button>
+            <view class="upload-status">
+                <text class="upload-status-text">{{ slotTip }}</text>
+            </view>
+            <ux-gap :height="10" />
+            <text class="upload-caption">{{ t('upload.captionFileSlot') }}</text>
+            <ux-upload
+                ref="customRef"
+                v-model="customFiles"
+                mode="list"
+                accept="media"
+                :action="ACTION"
+                :show-add="false"
+                :max-count="3"
+                @change="onCustomChange"
+            >
+                <template #file="{ item, index }">
+                    <view class="upload-custom-row">
+                        <view class="upload-custom-icon">
+                            <ux-icon
+                                :name="item.type === 'video' ? 'play-right-fill' : 'file-text-fill'"
+                                size="18"
+                                color="primary"
+                            />
+                        </view>
+                        <view class="upload-custom-main">
+                            <text class="upload-custom-name">{{ item.name }}</text>
+                            <text class="upload-custom-meta">{{ sizeLabel(item.size) }} · {{ statusLabel(item) }}</text>
+                            <ux-line-progress
+                                v-if="item.status === 'uploading'"
+                                :height="3"
+                                :percent="item.percent"
+                                :show-percent="false"
+                            />
+                        </view>
+                        <view
+                            v-if="item.status === 'failed'"
+                            class="upload-custom-btn"
+                            @click.stop="onCustomRetry(index)"
+                        >
+                            <ux-icon name="reload" size="16" color="error" />
+                        </view>
+                        <view
+                            v-if="item.status !== 'uploading'"
+                            class="upload-custom-btn"
+                            @click.stop="onCustomRemove(index)"
+                        >
+                            <ux-icon name="close" size="14" color="info" />
+                        </view>
+                    </view>
+                </template>
+            </ux-upload>
+            <view class="upload-status">
+                <text class="upload-status-text">{{ customTip }}</text>
+            </view>
+        </demo-block>
+
+        <!-- 完全自绘：mode=none 时容器、方向与项内结构全由页面铺 -->
+        <demo-block :title="t('upload.headlessTitle')" :desc="t('upload.headlessDesc')" :code="codes.headless">
+            <ux-upload
+                ref="headlessRef"
+                v-model="headlessFiles"
+                mode="none"
+                accept="media"
+                :action="ACTION"
+                :max-count="6"
+                @change="onHeadlessChange"
+                @reject="onHeadlessReject"
+            />
+            <text class="upload-caption">{{ t('upload.captionHeadlessGrid') }}</text>
+            <view class="upload-headless-grid">
+                <view
+                    v-for="(item, index) in headlessFiles"
+                    :key="item.url + index"
+                    class="upload-headless-card"
+                >
+                    <image
+                        v-if="item.type === 'image' && item.url !== ''"
+                        class="upload-headless-cover"
+                        mode="aspectFill"
+                        :src="item.url"
+                    />
+                    <view
+                        v-else
+                        class="upload-headless-cover upload-headless-cover-file"
+                    >
+                        <ux-icon
+                            :name="item.type === 'video' ? 'play-right-fill' : (item.type === 'image' ? 'photo-fill' : 'file-text-fill')"
+                            size="22"
+                            color="primary"
+                        />
+                    </view>
+                    <view
+                        v-if="item.status === 'uploading'"
+                        class="upload-headless-mask"
+                    >
+                        <text class="upload-headless-mask-text">{{ item.percent }}%</text>
+                    </view>
+                    <view
+                        v-else-if="item.status === 'failed'"
+                        class="upload-headless-mask"
+                        @click="onHeadlessRetry(index)"
+                    >
+                        <ux-icon name="reload" size="16" color="error" />
+                    </view>
+                    <view
+                        v-if="item.status !== 'uploading'"
+                        class="upload-headless-del"
+                        @click="onHeadlessRemove(index)"
+                    >
+                        <ux-icon name="close" size="10" color="error" />
+                    </view>
+                    <text class="upload-headless-name">{{ item.name }}</text>
+                </view>
+                <view
+                    v-if="headlessCanAdd"
+                    class="upload-headless-add"
+                    :class="headlessBusy ? 'upload-headless-add--disabled' : ''"
+                    @click="onHeadlessChoose"
+                >
+                    <ux-icon name="plus" size="22" color="info" />
+                    <text class="upload-headless-add-text">{{ t('upload.headlessAdd') }}</text>
+                </view>
+            </view>
+            <ux-gap :height="10" />
+            <text class="upload-caption">{{ t('upload.captionHeadlessRows') }}</text>
+            <view class="upload-headless-rows">
+                <view
+                    v-for="(item, index) in headlessFiles"
+                    :key="'row-' + item.url + index"
+                    class="upload-headless-row"
+                >
+                    <text class="upload-headless-row-name">{{ item.name }}</text>
+                    <text class="upload-headless-row-meta">{{ sizeLabel(item.size) }} · {{ statusLabel(item) }}</text>
+                    <ux-line-progress
+                        v-if="item.status === 'uploading'"
+                        :height="3"
+                        :percent="item.percent"
+                        :show-percent="false"
+                    />
+                </view>
+            </view>
+            <view class="upload-status">
+                <text class="upload-status-text">{{ headlessTip }}</text>
+            </view>
+        </demo-block>
+
+    </demo-page>
+</template>
+
+<script setup lang="ts">
+import { useLocale } from '@/uni_modules/uview-pro-x';
+import type {
+    ImageShape,
+    ImgMode,
+    JsonObject,
+    SubsectionListItem,
+    UploadAccept,
+    UploadFile,
+    UploadMode,
+    UploadRejectReason,
+    UploadSizeType,
+    UploadSourceType
+} from '@/uni_modules/uview-pro-x';
+import { codes } from './code';
+
+const { t } = useLocale('demo');
+
+/** 演示上传地址：公开回显服务，便于在 response 里核对字段 */
+const ACTION = 'https://httpbin.org/post';
+
+/** 固定返回 500 的地址：用于演示上传失败与重试 */
+const FAIL_ACTION = 'https://httpbin.org/status/500';
+
+/** 图片后缀白名单（大小写不敏感、可带点） */
+const imageTypes: string[] = ['jpg', 'jpeg', 'png'];
+
+/** 预置缩略图：小尺寸 PNG，避免示例依赖网络图片 */
+const DEMO_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABSSURBVGhD7c8xDQAgEMBA7CAR9c+OgQtJh1u6de0z87P1ht80oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgXYzOoVrKC9leAAAAAElFTkSuQmCC';
+
+/** 演示用自定义请求头 */
+const uploadHeader = { 'X-Demo-Token': 'uview-pro-x' } as JsonObject;
+
+/** 演示用附加表单 */
+const uploadFormData = { scene: 'demo' } as JsonObject;
+
+/** 基础区块：传 action 的实例 */
+const basicFiles = ref<UploadFile[]>([]);
+
+/** 基础区块：不传 action 的实例 */
+const pickFiles = ref<UploadFile[]>([]);
+
+/** 基础区块状态文案（自动上传） */
+const basicTip = ref<string>('');
+
+/** 基础区块状态文案（只选择） */
+const pickTip = ref<string>('');
+
+/** 展示模式：当前下标（0 网格 / 1 列表） */
+const modeIndex = ref<number>(0);
+
+/** 展示模式：缩略图是否切圆形 */
+const shapeCircle = ref<boolean>(false);
+
+/** 展示模式：缩略图是否裁满 */
+const modeFill = ref<boolean>(true);
+
+/** 展示模式文件列表 */
+const modeFiles = ref<UploadFile[]>([]);
+
+/** 展示模式分段选项 */
+const modeOptions = computed((): SubsectionListItem[] => {
+    return [{ name: t('upload.modeGrid') }, { name: t('upload.modeList') }];
+});
+
+/** 当前展示形态 */
+const modeValue = computed((): UploadMode => (modeIndex.value === 0 ? 'grid' : 'list'));
+
+/** 当前缩略图形状 */
+const imageShapeValue = computed((): ImageShape => (shapeCircle.value ? 'circle' : 'square'));
+
+/** 当前缩略图裁剪方式 */
+const imageModeValue = computed((): ImgMode => (modeFill.value ? 'aspectFill' : 'aspectFit'));
+
+/** 显示项文件列表：成功图片用于核对文件名/大小，上传中项用于核对进度条 */
+const rowFiles = ref<UploadFile[]>([
+    {
+        url: '',
+        name: 'photo.png',
+        size: 204800,
+        type: 'image',
+        status: 'success',
+        percent: 100
+    },
+    {
+        url: '',
+        name: 'report.pdf',
+        size: 524288,
+        type: 'file',
+        status: 'uploading',
+        percent: 46
+    }
+]);
+
+/** 显示项开关：文件名 */
+const showFileName = ref<boolean>(true);
+
+/** 显示项开关：文件大小 */
+const showFileSize = ref<boolean>(true);
+
+/** 显示项开关：上传进度 */
+const showProgress = ref<boolean>(true);
+
+/** 点击预览文件列表：预置一张图片，关掉 preview 后点击只回事件 */
+const previewFiles = ref<UploadFile[]>([
+    {
+        url: DEMO_IMAGE,
+        name: 'cover.png',
+        size: 204800,
+        type: 'image',
+        status: 'success',
+        percent: 100
+    }
+]);
+
+/** 点击预览开关 */
+const showPreview = ref<boolean>(true);
+
+/** 点击预览状态文案 */
+const previewTip = ref<string>('');
+
+/** 删除开关 */
+const showDeletable = ref<boolean>(true);
+
+/** 删除演示文件列表 */
+const deleteFiles = ref<UploadFile[]>([
+    {
+        url: '',
+        name: 'draft.docx',
+        size: 102400,
+        type: 'file',
+        status: 'success',
+        percent: 100
+    },
+    {
+        url: DEMO_IMAGE,
+        name: 'shot.png',
+        size: 307200,
+        type: 'image',
+        status: 'success',
+        percent: 100
+    }
+]);
+
+/** 删除演示状态文案 */
+const deleteTip = ref<string>('');
+
+/** 禁用态文件列表：只读展示 */
+const disabledFiles = ref<UploadFile[]>([
+    {
+        url: '',
+        name: 'contract.pdf',
+        size: 184320,
+        type: 'file',
+        status: 'success',
+        percent: 100
+    },
+    {
+        url: '',
+        name: 'invoice.xlsx',
+        size: 20480,
+        type: 'file',
+        status: 'success',
+        percent: 100
+    }
+]);
+
+/** 选择类型：当前下标（0 图片 / 1 媒体 / 2 视频 / 3 文件 / 4 任意） */
+const acceptIndex = ref<number>(0);
+
+/** 选择类型：是否多选 */
+const showMultiple = ref<boolean>(true);
+
+/** 选择类型文件列表 */
+const acceptFiles = ref<UploadFile[]>([]);
+
+/** 选择类型状态文案 */
+const acceptTip = ref<string>('');
+
+/** 选择类型分段选项 */
+const acceptOptions = computed((): SubsectionListItem[] => {
+    return [
+        { name: t('upload.acceptImage') },
+        { name: t('upload.acceptMedia') },
+        { name: t('upload.acceptVideo') },
+        { name: t('upload.acceptFile') },
+        { name: t('upload.acceptAll') }
+    ];
+});
+
+/** 当前选择入口 */
+const acceptValue = computed((): UploadAccept => {
+    if (acceptIndex.value === 1) return 'media';
+    if (acceptIndex.value === 2) return 'video';
+    if (acceptIndex.value === 3) return 'file';
+    if (acceptIndex.value === 4) return 'all';
+    return 'image';
+});
+
+/** 选择来源：是否只用相册 */
+const albumOnly = ref<boolean>(false);
+
+/** 选择规格：图片是否只用压缩图 */
+const compressedOnly = ref<boolean>(false);
+
+/** 选择来源与规格文件列表 */
+const specFiles = ref<UploadFile[]>([]);
+
+/** 选择来源与规格状态文案 */
+const specTip = ref<string>('');
+
+/** 当前图片来源 */
+const sourceTypeValue = computed((): UploadSourceType[] => {
+    return albumOnly.value ? ['album'] : ['album', 'camera'];
+});
+
+/** 当前图片压缩策略 */
+const sizeTypeValue = computed((): UploadSizeType[] => {
+    return compressedOnly.value ? ['compressed'] : ['original', 'compressed'];
+});
+
+/** 限制演示文件列表 */
+const limitFiles = ref<UploadFile[]>([]);
+
+/** 限制演示状态文案 */
+const limitTip = ref<string>('');
+
+/** 手动上传文件列表 */
+const manualFiles = ref<UploadFile[]>([]);
+
+/** 手动上传状态文案 */
+const manualTip = ref<string>('');
+
+/** 手动上传实例：外部按钮调实例方法 */
+const manualRef = ref<any | null>(null);
+
+/** 失败演示文件列表 */
+const failFiles = ref<UploadFile[]>([]);
+
+/** 失败演示状态文案 */
+const failTip = ref<string>('');
+
+/** add 插槽文件列表 */
+const slotFiles = ref<UploadFile[]>([]);
+
+/** 外置入口文件列表（show-add=false） */
+const pickerFiles = ref<UploadFile[]>([]);
+
+/** 自定义入口状态文案 */
+const slotTip = ref<string>('');
+
+/** 外置入口实例 */
+const slotRef = ref<any | null>(null);
+
+/** file 插槽文件列表：预置成功与上传中各一项（上传中项仅作展示，故实例关闭内置添加行） */
+const customFiles = ref<UploadFile[]>([
+    {
+        url: '',
+        name: 'design.png',
+        size: 204800,
+        type: 'image',
+        status: 'success',
+        percent: 100
+    },
+    {
+        url: '',
+        name: 'report.pdf',
+        size: 524288,
+        type: 'file',
+        status: 'uploading',
+        percent: 46
+    }
+]);
+
+/** file 插槽状态文案 */
+const customTip = ref<string>('');
+
+/** file 插槽实例：行内删除与重试调实例方法 */
+const customRef = ref<any | null>(null);
+
+/** 完全自绘文件列表：预置已完成图片与视频各一项（上传中会锁住 choose，故不用上传中态） */
+const headlessFiles = ref<UploadFile[]>([
+    {
+        url: '',
+        name: 'scene.jpg',
+        size: 307200,
+        type: 'image',
+        status: 'success',
+        percent: 100
+    },
+    {
+        url: '',
+        name: 'clip.mp4',
+        size: 2097152,
+        type: 'video',
+        status: 'success',
+        percent: 100
+    }
+]);
+
+/** 完全自绘实例 */
+const headlessRef = ref<any | null>(null);
+
+/** 完全自绘状态文案 */
+const headlessTip = ref<string>('');
+
+/** 完全自绘：未达上限时才铺页面自己的添加格 */
+const headlessCanAdd = computed((): boolean => headlessFiles.value.length < 6);
+
+/** 完全自绘：是否有文件正在上传（mode=none 下组件仍会拒绝新增，页面需自行置灰入口） */
+const headlessBusy = computed((): boolean => {
+    for (let i = 0; i < headlessFiles.value.length; i++) {
+        if (headlessFiles.value[i].status === 'uploading') return true;
+    }
+    return false;
+});
+
+/**
+ * 自动上传实例的列表变化
+ * @param files 当前文件列表
+ */
+function onBasicChange(files: UploadFile[]): void {
+    basicTip.value = `${t('upload.fileCount')}: ${files.length}`;
+}
+
+/**
+ * 只选择实例的列表变化
+ * @param files 当前文件列表
+ */
+function onPickChange(files: UploadFile[]): void {
+    pickTip.value = `${t('upload.fileCount')}: ${files.length}`;
+}
+
+/**
+ * 切换展示形态
+ * @param index 分段下标
+ */
+function onModeSelect(index: number): void {
+    modeIndex.value = index;
+}
+
+/**
+ * 切换选择类型
+ * @param index 分段下标
+ */
+function onAcceptSelect(index: number): void {
+    acceptIndex.value = index;
+}
+
+/**
+ * 选择类型：列表变化
+ * @param files 当前文件列表
+ */
+function onAcceptChange(files: UploadFile[]): void {
+    acceptTip.value = `${t('upload.fileCount')}: ${files.length}`;
+}
+
+/**
+ * 选择来源与规格：列表变化
+ * @param files 当前文件列表
+ */
+function onSpecChange(files: UploadFile[]): void {
+    specTip.value = `${t('upload.fileCount')}: ${files.length}`;
+}
+
+/**
+ * 点击预览：组件内部已按 preview 决定是否弹层，这里只回显
+ * @param file 被点击的文件
+ * @param index 文件下标
+ */
+function onPreview(file: UploadFile, index: number): void {
+    previewTip.value = `${t('upload.previewTip')}: ${file.name}`;
+}
+
+/**
+ * 删除前确认：返回 false 取消删除
+ * @param file 待删除文件
+ * @param index 文件下标
+ */
+function beforeRemove(file: UploadFile, index: number): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+        uni.showModal({
+            title: t('upload.removeTitle'),
+            content: t('upload.removeContent'),
+            success: (res) => {
+                resolve(res.confirm);
+            },
+            fail: () => {
+                resolve(false);
+            }
+        });
+    });
+}
+
+/**
+ * 删除完成
+ * @param file 被删除文件
+ * @param index 原下标
+ */
+function onRemoveItem(file: UploadFile, index: number): void {
+    deleteTip.value = `${t('upload.removedTip')}: ${file.name}`;
+}
+
+/**
+ * 选择结果被过滤：按 reason 给业务侧提示
+ * @param files 被过滤掉的文件
+ * @param reason 过滤原因
+ */
+function onReject(files: UploadFile[], reason: UploadRejectReason): void {
+    if (reason === 'size') {
+        limitTip.value = t('upload.rejectSize');
+    } else if (reason === 'type') {
+        limitTip.value = t('upload.rejectType');
+    } else {
+        limitTip.value = t('upload.rejectCount');
+    }
+}
+
+/**
+ * 选择器调用失败：用户取消已在组件内静默，这里只处理真失败
+ * @param message 失败描述
+ */
+function onChooseFail(message: string): void {
+    limitTip.value = `${t('upload.chooseFailTip')}: ${message}`;
+}
+
+/** 外部按钮：打开选择器（实例方法 choose） */
+function onChooseManual(): void {
+    manualRef.value?.choose();
+    manualTip.value = t('upload.chooseTip');
+}
+
+/** 外部按钮：批量上传未成功的文件 */
+function onUploadBatch(): void {
+    manualRef.value?.uploadBatch();
+}
+
+/** 外部按钮：只上传第一个文件（实例方法 upload(index)） */
+function onUploadFirst(): void {
+    manualRef.value?.upload(0);
+}
+
+/** 外部按钮：删除第一个文件（实例方法 remove(index)） */
+function onRemoveFirst(): void {
+    manualRef.value?.remove(0);
+}
+
+/** 外部按钮：追加一个示例文件（实例方法 addFiles） */
+function onAddFiles(): void {
+    const file: UploadFile = {
+        url: '',
+        name: 'imported.pdf',
+        size: 51200,
+        type: 'file',
+        status: 'success',
+        percent: 100
+    };
+    const list: UploadFile[] = [file];
+    manualRef.value?.addFiles(list);
+    manualTip.value = t('upload.addFilesTip');
+}
+
+/** 外部按钮：清空列表（实例方法 clear） */
+function onClear(): void {
+    manualRef.value?.clear();
+    manualTip.value = '';
+}
+
+/**
+ * 上传前钩子：返回 false 跳过该文件
+ * @param file 待上传文件
+ * @param index 文件下标
+ */
+function beforeUpload(file: UploadFile, index: number): boolean {
+    // 小于 100KB 的文件返回 false：既不置状态也不发请求
+    const skip = file.size < 100 * 1024;
+    manualTip.value = skip ? `${t('upload.skipTip')}: ${file.name}` : '';
+    return !skip;
+}
+
+/**
+ * 单文件上传进度
+ * @param file 正在上传的文件
+ * @param percent 进度百分比
+ */
+function onProgress(file: UploadFile, percent: number): void {
+    manualTip.value = `${file.name} ${percent}%`;
+}
+
+/**
+ * 手动上传成功：按接口回显核对字段名 / 附加表单 / 请求头是否真的发出
+ * @param file 成功的文件
+ * @param index 文件下标
+ */
+function onManualSuccess(file: UploadFile, index: number): void {
+    const resp = (file.response ?? '').toLowerCase();
+    const nameOk = resp.indexOf('"avatar"') >= 0;
+    const formOk = resp.indexOf('"scene"') >= 0;
+    const headerOk = resp.indexOf('demo-token') >= 0;
+    manualTip.value = `${t('upload.echoCheck')} name:${nameOk ? '✓' : '✗'} formData:${formOk ? '✓' : '✗'} header:${headerOk ? '✓' : '✗'}`;
+}
+
+/**
+ * 手动上传失败：file.error 内是请求库的 message
+ * @param file 失败的文件
+ * @param index 文件下标
+ */
+function onFail(file: UploadFile, index: number): void {
+    manualTip.value = `${t('upload.failTip')}: ${file.error ?? ''}`;
+}
+
+/**
+ * 失败演示：file.error 内是请求库的 message
+ * @param file 失败的文件
+ * @param index 文件下标
+ */
+function onFailItem(file: UploadFile, index: number): void {
+    failTip.value = `${file.name} → ${file.error ?? ''}`;
+}
+
+/** 外部按钮：外置入口调 choose() */
+function onChoose(): void {
+    slotRef.value?.choose();
+    slotTip.value = t('upload.chooseTip');
+}
+
+/**
+ * file 插槽：列表变化
+ * @param files 当前文件列表
+ */
+function onCustomChange(files: UploadFile[]): void {
+    customTip.value = `${t('upload.fileCount')}: ${files.length}`;
+}
+
+/**
+ * file 插槽：删除（走实例方法，仍受 deletable / beforeRemove 约束）
+ * @param index 文件下标
+ */
+function onCustomRemove(index: number): void {
+    customRef.value?.remove(index);
+}
+
+/**
+ * file 插槽：失败重试（走实例方法 upload(index)）
+ * @param index 文件下标
+ */
+function onCustomRetry(index: number): void {
+    customRef.value?.upload(index);
+}
+
+/** 完全自绘：外部按钮调 choose() */
+function onHeadlessChoose(): void {
+    if (headlessBusy.value) {
+        headlessTip.value = t('upload.headlessBusyTip');
+        return;
+    }
+    headlessRef.value?.choose();
+    headlessTip.value = t('upload.chooseTip');
+}
+
+/**
+ * 完全自绘：删除（走实例方法）
+ * @param index 文件下标
+ */
+function onHeadlessRemove(index: number): void {
+    headlessRef.value?.remove(index);
+}
+
+/**
+ * 完全自绘：失败重试（走实例方法 upload(index)）
+ * @param index 文件下标
+ */
+function onHeadlessRetry(index: number): void {
+    headlessRef.value?.upload(index);
+}
+
+/**
+ * 完全自绘：列表变化
+ * @param files 当前文件列表
+ */
+function onHeadlessChange(files: UploadFile[]): void {
+    headlessTip.value = `${t('upload.fileCount')}: ${files.length}`;
+}
+
+/**
+ * 完全自绘：选择结果被过滤
+ * @param files 被过滤掉的文件
+ * @param reason 过滤原因
+ */
+function onHeadlessReject(files: UploadFile[], reason: UploadRejectReason): void {
+    if (reason === 'size') {
+        headlessTip.value = t('upload.rejectSize');
+    } else if (reason === 'type') {
+        headlessTip.value = t('upload.rejectType');
+    } else {
+        headlessTip.value = t('upload.rejectCount');
+    }
+}
+
+/**
+ * 文件大小文案（插槽内自行格式化）
+ * @param size 字节数
+ */
+function sizeLabel(size: number): string {
+    if (size <= 0) return '0 KB';
+    if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+    return `${(size / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/**
+ * 文件状态文案（插槽内自行渲染状态）
+ * @param file 文件项
+ */
+function statusLabel(file: UploadFile): string {
+    if (file.status === 'success') return t('upload.customStatusDone');
+    if (file.status === 'uploading') return `${file.percent}%`;
+    if (file.status === 'failed') return t('upload.customStatusFailed');
+    return t('upload.customStatusReady');
+}
+</script>
+
+<style lang="scss">
+.upload-caption {
+    display: flex;
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #606266;
+}
+
+.upload-status {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 10px;
+}
+
+.upload-status-text {
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #909399;
+}
+
+.upload-switch-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.upload-switch-grid {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 6px;
+}
+
+.upload-switch-cell {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    padding-right: 10px;
+}
+
+.upload-switch-label {
+    font-size: 13px;
+    color: #606266;
+}
+
+.upload-slot-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.upload-slot-text {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #2979ff;
+}
+
+/* file 插槽：整行由页面渲染 */
+.upload-custom-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.upload-custom-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background-color: #f1f1f1;
+}
+
+.upload-custom-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-left: 8px;
+}
+
+.upload-custom-name {
+    font-size: 14px;
+    color: #303133;
+}
+
+.upload-custom-meta {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #909399;
+}
+
+.upload-custom-btn {
+    padding-left: 10px;
+    padding-right: 2px;
+}
+
+/* 完全自绘（mode=none）：组件不出容器，横向栅格与纵向列表都由页面自己铺 */
+.upload-headless-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.upload-headless-card {
+    position: relative;
+    width: 76px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.upload-headless-cover {
+    width: 76px;
+    height: 76px;
+    border-radius: 6px;
+}
+
+.upload-headless-cover-file {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: #f1f1f1;
+}
+
+.upload-headless-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 76px;
+    height: 76px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.upload-headless-mask-text {
+    font-size: 12px;
+    color: #ffffff;
+}
+
+.upload-headless-del {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    border-bottom-left-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.upload-headless-name {
+    width: 76px;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.3;
+    color: #606266;
+}
+
+.upload-headless-add {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border-width: 1px;
+    border-style: dashed;
+    border-color: #dcdfe6;
+    background-color: #fafafa;
+}
+
+/* 上传中：添加格置灰，与组件内置入口保持一致 */
+.upload-headless-add--disabled {
+    opacity: 0.5;
+}
+
+.upload-headless-add-text {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #909399;
+}
+
+.upload-headless-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.upload-headless-row {
+    display: flex;
+    flex-direction: column;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #ebeef5;
+}
+
+.upload-headless-row-name {
+    font-size: 13px;
+    color: #303133;
+}
+
+.upload-headless-row-meta {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #909399;
+}
+</style>

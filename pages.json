@@ -368,6 +368,12 @@
           "style": {
             "navigationBarTitleText": "Signature 书写格"
           }
+        },
+        {
+          "path": "upload/index",
+          "style": {
+            "navigationBarTitleText": "Upload 上传"
+          }
         }
       ]
     },

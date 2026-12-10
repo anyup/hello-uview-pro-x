@@ -35,7 +35,8 @@ export const SINCE_ENTRIES: SinceEntry[] = [
     { path: 'form/signature/index', since: '2.0.15' },
     { path: 'form/signatureGrid/index', since: '2.0.15' },
     { path: 'basic/avatarGroup/index', since: '2.1.0' },
-    { path: 'data/qrcode/index', since: '2.1.1' }
+    { path: 'data/qrcode/index', since: '2.1.1' },
+    { path: 'form/upload/index', since: '2.1.6' }
 ];
 
 /** 取页面首次支持版本；未登记返回空串 */
