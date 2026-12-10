@@ -770,6 +770,8 @@
             "subtitle": "Shows the current progress of an operation or task as a linear progress bar.",
             "basicTitle": "Basic Usage",
             "basicDesc": "Uses the success theme color by default, displays the percentage inside, with semicircular ends.",
+            "dynamicTitle": "Dynamic Progress",
+            "dynamicDesc": "Tap the buttons to increase or decrease by 10% and watch the width transition; handy for comparing smoothness on low-end devices.",
             "themeTitle": "Configure Theme",
             "themeDesc": "Configure primary/error/warning/info themes via type; once set, active-color becomes ineffective.",
             "customColorTitle": "Custom Color",

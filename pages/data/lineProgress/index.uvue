@@ -6,6 +6,20 @@
             <ux-line-progress :percent="70"></ux-line-progress>
         </demo-block>
 
+        <!-- 动态进度：点按钮增减 10%，用来看宽度过渡的实际手感 -->
+        <demo-block :title="t('lineProgress.dynamicTitle')" :desc="t('lineProgress.dynamicDesc')" :code="codes.dynamic">
+            <ux-line-progress :percent="percent"></ux-line-progress>
+            <view class="btn-row">
+                <view class="btn" @click="reduce">
+                    <text class="btn-text">-</text>
+                </view>
+                <text class="btn-value">{{ percent + '%' }}</text>
+                <view class="btn" @click="add">
+                    <text class="btn-text">+</text>
+                </view>
+            </view>
+        </demo-block>
+
         <!-- 配置主题 -->
         <demo-block :title="t('lineProgress.themeTitle')" :desc="t('lineProgress.themeDesc')" :code="codes.theme">
             <ux-line-progress :percent="30" type="primary"></ux-line-progress>
@@ -59,6 +73,16 @@
     import { useLocale } from '@/uni_modules/uview-pro-x';
     import { codes } from './code';
     const { t } = useLocale('demo');
+
+    const percent = ref(65);
+
+    function add(): void {
+        percent.value = Math.min(percent.value + 10, 100);
+    }
+
+    function reduce(): void {
+        percent.value = Math.max(percent.value - 10, 0);
+    }
 </script>
 
 <style lang="scss">
@@ -69,6 +93,40 @@
     .demo-slot-text {
         font-size: 10px;
         color: $u-white-color;
+    }
+
+    .btn-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        margin-top: 12px;
+    }
+
+    .btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 40px;
+        background-color: $u-type-primary;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-text {
+        font-size: 22px;
+        color: $u-white-color;
+        line-height: 22px;
+    }
+
+    .btn-value {
+        font-size: 18px;
+        font-weight: bold;
+        color: $u-main-color;
+        margin: 0 20px;
+        min-width: 60px;
+        text-align: center;
     }
 
 </style>
