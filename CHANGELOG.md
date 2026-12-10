@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.4（2026-12-10）
+
+### 🐛 Bug Fixes | Bug 修复
+
+- **ux-line-progress:** 修复进度条过渡卡顿问题，优化动画性能，减少 App 原生端的重排次数
+
+### ✨ Features | 新功能
+
+- **lineProgress:** 新增动态进度演示示例，通过按钮点击增减百分比
+
 ## 2.1.3（2026-12-10）
 
 ### ✨ Features | 新功能
