@@ -20,6 +20,20 @@
             </view>
         </demo-block>
 
+        <!-- 关闭动画：同一个组件关掉过渡，宽度直接跳到目标值，用于对比低端机手感 -->
+        <demo-block :title="t('lineProgress.noAnimationTitle')" :desc="t('lineProgress.noAnimationDesc')" :code="codes.noAnimation" since="2.1.7">
+            <ux-line-progress :percent="noAnimPercent" :animation="false"></ux-line-progress>
+            <view class="btn-row">
+                <view class="btn" @click="reduceNoAnim">
+                    <text class="btn-text">-</text>
+                </view>
+                <text class="btn-value">{{ noAnimPercent + '%' }}</text>
+                <view class="btn" @click="addNoAnim">
+                    <text class="btn-text">+</text>
+                </view>
+            </view>
+        </demo-block>
+
         <!-- 配置主题 -->
         <demo-block :title="t('lineProgress.themeTitle')" :desc="t('lineProgress.themeDesc')" :code="codes.theme">
             <ux-line-progress :percent="30" type="primary"></ux-line-progress>
@@ -82,6 +96,17 @@
 
     function reduce(): void {
         percent.value = Math.max(percent.value - 10, 0);
+    }
+
+    // 关闭动画的对照组：percent 变更后宽度直接跳到目标值，不做过渡
+    const noAnimPercent = ref(65);
+
+    function addNoAnim(): void {
+        noAnimPercent.value = Math.min(noAnimPercent.value + 10, 100);
+    }
+
+    function reduceNoAnim(): void {
+        noAnimPercent.value = Math.max(noAnimPercent.value - 10, 0);
     }
 </script>
 

@@ -71,6 +71,67 @@ function reduce(): void {
 </style>
 `;
 
+/** 关闭动画 */
+const noAnimation = `
+<template>
+    <ux-line-progress :percent="percent" :animation="false"></ux-line-progress>
+    <view class="btn-row">
+        <view class="btn" @click="reduce">
+            <text class="btn-text">-</text>
+        </view>
+        <text class="btn-value">{{ percent + '%' }}</text>
+        <view class="btn" @click="add">
+            <text class="btn-text">+</text>
+        </view>
+    </view>
+</template>
+
+<script setup lang="ts">
+const percent = ref<number>(65);
+
+function add(): void {
+    percent.value = Math.min(percent.value + 10, 100);
+}
+
+function reduce(): void {
+    percent.value = Math.max(percent.value - 10, 0);
+}
+</script>
+
+<style scoped>
+.btn-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+}
+.btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 40px;
+    background-color: #2979ff;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+.btn-text {
+    font-size: 22px;
+    color: #ffffff;
+    line-height: 22px;
+}
+.btn-value {
+    font-size: 18px;
+    font-weight: bold;
+    color: #303133;
+    margin: 0 20px;
+    min-width: 60px;
+    text-align: center;
+}
+</style>
+`;
+
 /** 配置主题 */
 const theme = `
 <template>
@@ -160,6 +221,7 @@ const round = `
 export const codes = {
     basic,
     dynamic,
+    noAnimation,
     theme,
     customColor,
     customHeight,
