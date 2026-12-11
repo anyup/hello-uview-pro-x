@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.7（2026-12-11）
+
+### ✨ Features | 新功能
+
+- **ux-line-progress:** 新增 animation 属性，用于控制进度条宽度过渡动画的启用与关闭。倒计时、轮询等高频刷新场景可关闭该属性，避免低端机出现连续逐帧重排的问题
+- **lineProgress:** 新增关闭动画的进度条演示示例
+
 ## 2.1.6（2026-12-11）
 
 ### ✨ Features | 新功能
